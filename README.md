@@ -1,28 +1,9 @@
-# Ex1 · Visual navigation from a mapped drone flight
+# Ex1 · Visual navigation from a mapped drone flight, Ariel University
 
 Guy Levy
 
 Python/OpenCV prototype for a short, previously mapped corridor. Each accepted frame gives two geographic estimates: the aircraft ground projection and the terrain point on the central viewing ray.
 
-![Synthetic comparison](results/replay.png)
-
-**Evidence so far:** A disjoint, temporally adjacent same-flight split accepted 50/50 queries: SIFT aircraft RMSE 1.624 m and median 1.322 m; ORB RMSE 1.811 m and median 1.288 m. This is intermediate validation, not independent-flight accuracy. The original independent-flight ORB trial accepted 0/120. See [the experiment report](EXPERIMENT.md) for full results, assumptions and reproducible commands, and [alternatives](REVIEW.md).**
-
-Use `--feature sift` for SIFT/L2 matching; ORB/Hamming is the default. Use the same feature type for map construction and inference. The end-to-end same-flight and independent-flight commands are in the experiment report.
-
-## Run in a fresh directory
-
-Use Python 3.12. In Windows PowerShell:
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m unittest -v
-python demo.py
-```
-
-On macOS/Linux activate with `source .venv/bin/activate`. The demo creates or replaces ref/query AVI and SRT files, map.npz, alt.csv, pred.csv and demo.png in the current directory. It needs no credentials, trained weights or drone data. For the course-derived trajectory use `python demo.py DJI_20260427152735_0019_D.SRT`. Use uppercase extensions as provided.
 
 ## Recorded flights
 
@@ -52,11 +33,3 @@ The example window skips takeoff. Choose a valid positive-height interval with c
 5. Score the aircraft against withheld GNSS by timestamp. Report coverage alongside conditional errors. For real centre accuracy use surveyed landmarks, a georeferenced orthophoto with manual correspondences, or calibrated pose and a terrain model.
 
 
-
-## Independent real-flight diagnostic
-
-Reference flight 0019 and query flight 0024 produced 0 accepted positions out of 120 sampled query frames (0%). No real-trajectory position error can be calculated from this run. Camera pose and intrinsics were not measured, and GPS proximity does not prove visual overlap. Exploratory SIFT inliers are not a verified match. See EXPERIMENT.md for assumptions and diagnostics.
-
-The [diagnostic plot](trajectory-diagnostic.png) shows query GPS only; no estimated track is available, so it is not a trajectory comparison.
-
-![Query GPS diagnostic; no estimated positions](trajectory-diagnostic.png)
