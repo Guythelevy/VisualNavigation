@@ -1,6 +1,8 @@
 # Ex1 · Visual navigation from a mapped drone flight
 
-Python/OpenCV prototype for a short, previously mapped corridor. Each accepted frame gives two geographic estimates: the aircraft ground projection and the terrain point on the central viewing ray. This is a localization experiment only. There is no flight controller.
+Guy Levy
+
+Python/OpenCV prototype for a short, previously mapped corridor. Each accepted frame gives two geographic estimates: the aircraft ground projection and the terrain point on the central viewing ray.
 
 ![Synthetic comparison](results/replay.png)
 
