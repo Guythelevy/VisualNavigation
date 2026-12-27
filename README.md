@@ -6,7 +6,9 @@ Python/OpenCV prototype for a short, previously mapped corridor. Each accepted f
 
 ![Synthetic comparison](results/replay.png)
 
-**Evidence so far.** Two course telemetry logs parsed. Simulated images tested. No measured accuracy on real video yet. See [experiment](EXPERIMENT.md) and [literature and alternatives](REVIEW.md).
+**Evidence so far:** A disjoint, temporally adjacent same-flight split accepted 50/50 queries: SIFT aircraft RMSE 1.624 m and median 1.322 m; ORB RMSE 1.811 m and median 1.288 m. This is intermediate validation, not independent-flight accuracy. The original independent-flight ORB trial accepted 0/120. See [the experiment report](EXPERIMENT.md) for full results, assumptions and reproducible commands, and [alternatives](REVIEW.md).**
+
+Use `--feature sift` for SIFT/L2 matching; ORB/Hamming is the default. Use the same feature type for map construction and inference. The end-to-end same-flight and independent-flight commands are in the experiment report.
 
 ## Run in a fresh directory
 

@@ -56,3 +56,28 @@ Camera pitch, yaw and intrinsics were not measured in the supplied telemetry. Th
 An exploratory SIFT pair at reference 0 s / query 40 s used 960x540 images, 2,500 features, a 0.75 ratio and 3 px RANSAC: 23 tentative matches, 6 inliers. This is not a validated localization.
 A 10-second grid search nominated reference 10 s / query 90 s; a separate BF SIFT check with 2,000 features and the same ratio and threshold yielded 32 tentative matches and 10 RANSAC inliers. Repetitive surfaces and weak support prevent treating this as a confirmed match.
 The [diagnostic plot](trajectory-diagnostic.png) shows query GPS at output timestamps and no estimates. Acceptance: 0/120 (0%); median, p95 and RMSE are undefined, not zero. A comparison requires estimates.
+
+## Real-flight validation update
+
+Flight 0019 was split by frame index: reference 10-110 s at stride 60, offset 0; query at the same stride, offset 30 (about 1 s). The sets are disjoint but temporally adjacent, so this is an easy correlated intermediate check, not independent-flight validation. The SIFT map retained 43 reference frames; inference exhaustively considered the map, without query GPS. Query SRT supplied relative altitude only; GPS was used separately after prediction for scoring.
+
+| Method | Coverage | Aircraft RMSE | Median | p95 | Median compute |
+|---|---:|---:|---:|---:|---:|
+| ORB | 50/50 (100%) | 1.811 m | 1.288 m | 3.832 m | 162 ms |
+| SIFT | 50/50 (100%) | 1.624 m | 1.322 m | 3.190 m | 1040 ms |
+
+[SIFT trajectory](results/same-sift.png) and [ORB trajectory](results/same-orb.png) compare estimated aircraft positions against SRT in local east/north coordinates. Green crosses are estimated view centres, not aircraft GPS. Errors are conditional on accepted frames and against non-survey-grade SRT GPS. Compute excludes decoding and file I/O; this exhaustive search is not real-time at video frame rate.
+
+Implementation: `--feature sift` selects OpenCV SIFT with L2 matching; ORB uses Hamming. The map records its descriptor type and a mismatched query method is rejected. Frame offset enables the disjoint split. Ten unit tests passed, including synthetic geometry, rejection, frame offsets and feature selection. These tests do not prove independent-flight localization.
+
+LightGlue was reviewed at https://github.com/cvg/LightGlue: it is a learned matcher with pretrained SIFT support, not a drop-in ORB extractor. It requires additional PyTorch/Kornia and model weights. It was not installed, integrated or benchmarked here; no performance claim is made. A valid comparison needs the same held-out frames, geometry checks and acceptance thresholds.
+
+Reproduce with local MP4/SRT pairs and `pip install -r requirements.txt`:
+`python real_experiment.py same REF.mp4 REF.srt REF.mp4 REF.srt OUT_SAME --feature sift`
+`python real_experiment.py independent REF.mp4 REF.srt QUERY.mp4 QUERY.srt OUT_INDEPENDENT --feature sift`
+
+Replace `sift` with `orb` for the baseline and use a separate output directory. `strip` writes time and relative altitude only; `run` receives the query video and that two-column file, while `score` reads query GPS after prediction. Replay requires the original videos and subtitles, which are not committed.
+
+## Independent-flight SIFT trial
+
+With flight 0019 as reference and 0024 as query, the exhaustive SIFT run accepted 0/120 frames (0% coverage). Query GPS was withheld from inference; only stripped relative altitude and video were supplied. RMSE and median are undefined, not zero. The [plot](results/independent-sift.png) shows SRT ground truth only and no visual estimates. The assumed 45-degree pitch, 74-degree HFOV, course-derived reference bearing and relative-altitude-as-AGL model are uncalibrated; proximity does not establish visual overlap. SIFT therefore did not fix this independent-flight case. Calibrated pose/intrinsics, a common terrain datum and verified overlapping imagery are needed before claiming a real-flight solution.

@@ -6,8 +6,18 @@ import cv2 as cv
 import numpy as np
 
 cv.setNumThreads(2)
-orb = cv.ORB_create(nfeatures=1200)
-bf = cv.BFMatcher(cv.NORM_HAMMING)
+def configure(method):
+    global orb, bf
+    if method == "orb":
+        orb, norm = cv.ORB_create(nfeatures=1200), cv.NORM_HAMMING
+    elif method == "sift":
+        orb, norm = cv.SIFT_create(nfeatures=2000), cv.NORM_L2
+    else:
+        raise ValueError("Unknown feature method")
+    bf = cv.BFMatcher(norm)
+
+
+configure("orb")
 
 
 def telemetry(file):
@@ -72,7 +82,7 @@ def frames(a):
         i += 1
         if t >= a.end:
             break
-        if t < a.start or (i - 1) % a.step:
+        if t < a.start or (i - 1 - getattr(a, "offset", 0)) % a.step:
             continue
         ok, im = cap.retrieve()
         if not ok:
@@ -103,7 +113,7 @@ def features(im, h, pitch, hfov):
 def build(a):
     tr = telemetry(a.srt)
     origin = tr[0, 1:3]
-    data = dict(origin=origin)
+    data = dict(origin=origin, feature=np.array(getattr(a, "feature", "orb")))
     thumbs = []
     for t, im in frames(a):
         lat, lon, h = at(tr, t)
@@ -190,6 +200,8 @@ def locate(db, im, h, pitch, hfov, k):
 def run(a):
     with np.load(a.map, allow_pickle=False) as z:
         db = dict(z)
+    if str(db.get("feature", "orb")) != getattr(a, "feature", "orb"):
+        raise ValueError("Map and query feature methods differ")
     alt = np.loadtxt(a.alt, delimiter=",", skiprows=1, ndmin=2)
     if alt.shape[1] != 2:
         raise ValueError("Expected t,h only")
@@ -237,7 +249,7 @@ def score(a):
         ]:
             y, x = ((points - truth[0]) * scale(truth[0])).T
             ax.plot(x, y, style, label=label)
-        ax.set(xlabel="East (m)", ylabel="North (m)", aspect="equal", title=a.title)
+        ax.set(xlabel="East (m)", ylabel="North (m)", aspect="equal", title=a.title + f"\nCoverage {len(valid)}/{len(err)} | " + (f"RMSE {np.sqrt(np.mean(valid**2)):.1f} m | median {np.median(valid):.1f} m" if len(valid) else "RMSE/median N/A"))
         ax.legend(loc="center left", bbox_to_anchor=(1.05, 0.5))
         fig.savefig(a.plot, dpi=160)
 
@@ -260,6 +272,8 @@ if __name__ == "__main__":
             ]:
                 p.add_argument("--" + field, type=float, default=default)
             p.add_argument("--step", type=int, default=30)
+        p.add_argument("--offset", type=int, default=0)
+        p.add_argument("--feature", choices=["orb", "sift"], default="orb")
         if name == "build":
             p.add_argument(
                 "--yaw",
@@ -276,6 +290,8 @@ if __name__ == "__main__":
             p.add_argument("--plot")
             p.add_argument("--title", default="Flight comparison")
     a = parser.parse_args()
+    if a.cmd in ("build", "run"):
+        configure(a.feature)
     if a.cmd == "strip":
         np.savetxt(
             a.alt, telemetry(a.srt)[:, [0, 3]], delimiter=",", header="t,h", comments=""
