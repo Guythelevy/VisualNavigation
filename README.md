@@ -49,6 +49,3 @@ The example window skips takeoff. Choose a valid positive-height interval with c
 4. Pick the largest consensus. Apply M to (0,0) for the aircraft and to (0,h cot θ) for the view centre. Convert both to latitude/longitude. At 45° and 50 m the view centre is 50 m ahead. At 60° and 119 m it is about 68.7 m ahead. A 10° bearing error rotates a 50 m offset by about 8.7 m.
 5. Score the aircraft against withheld GNSS by timestamp. Report coverage alongside conditional errors. For real centre accuracy use surveyed landmarks, a georeferenced orthophoto with manual correspondences, or calibrated pose and a terrain model.
 
-## Failure modes and next checks
-
-Trees and roofs violate the plane model. At 20 m a 10 m roof halves the effective viewing height. Near 200 m fewer pixels describe each road marking. Textureless fields can give no pose and repeated blocks can give a confident wrong pose. Thumbnail retrieval is fragile under yaw, lighting and altitude changes. Stronger retrieval, calibrated intrinsics, measured gimbal attitude, a terrain model and cross-frame consistency are priorities. The code assumes constant pitch per run and an unobstructed downward centre ray. It does not solve hover, return-to-home, semantic segmentation or autonomous control. These are background examples in the assignment.
