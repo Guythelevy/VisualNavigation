@@ -1,0 +1,8 @@
+__pycache__/
+.venv/
+*.npz
+*.avi
+*.[Mm][Pp]4
+*.[Ss][Rr][Tt]
+*.csv
+demo.png
