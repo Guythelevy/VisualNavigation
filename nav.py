@@ -160,6 +160,12 @@ def align(x, d, p, b):
 
 
 def locate(db, im, h, pitch, hfov, k):
+    if not (np.isfinite([h, pitch, hfov]).all() and h > 0 and 0 < pitch <= 90 and 0 < hfov < 180):
+        return
+    center, valid = ground([[0, 0]], h, pitch, hfov)
+    if not valid[0]:
+        return
+
     f = features(im, h, pitch, hfov)
     if f is None or len(f[0]) < 12:
         return
@@ -171,7 +177,7 @@ def locate(db, im, h, pitch, hfov, k):
             best, M = hit
     if not best:
         return
-    center = ground([[0, 0]], h, pitch, hfov)[0][0]
+    center = center[0]
     pos = M[:, 2]
     target = pos + M[:, :2] @ center
     return [

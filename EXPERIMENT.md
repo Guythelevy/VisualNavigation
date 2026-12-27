@@ -2,7 +2,7 @@
 
 ## What came from the course
 
-The [original folder](https://drive.google.com/drive/folders/1UnJIRpjtdLXDm6mmHdGWE9yallkxSAam) included the following pairs. Only the SRT data were processed from those pairs.
+The [original folder](https://drive.google.com/drive/folders/1UnJIRpjtdLXDm6mmHdGWE9yallkxSAam) included the following pairs. The table summarizes SRT records; a preliminary video smoke test is described below.
 
 | DJI file stem | Parsed records | Last cue start | Relative altitude |
 |---|---:|---:|---:|
@@ -25,6 +25,15 @@ Run demo.py with the 0019 SRT. Use its first 15.5 seconds of horizontal displace
 | Median / p95 compute | 47.6 / 74.7 ms | 45.3 / 61.1 ms |
 
 Python 3.12, NumPy 2.3.5, OpenCV 5.1.0, two OpenCV threads. Timings exclude decoding, map loading and file output. At 30 fps the frame budget is 33.3 ms. These results support sampled processing on this small map. Full-rate performance remains unproven. A separate negative check accepted 0/16 independent noise images. That check is easier than rejecting similar-looking unmapped streets.
+
+## Preliminary real-video smoke test
+
+Built a map from flight 0019 (10-110 s, every 30th frame; 85 usable keyframes) and queried flight 0024 (10-130 s, every 30th frame). Inference received imagery and SRT relative altitude only, not query GPS.
+
+With assumed 45-degree pitch, 74-degree horizontal FOV and reference bearing inferred from motion, 0 of 120 query frames were accepted. The output coordinates were blank for every rejection, so position error cannot be measured from this run.
+
+This is a smoke test, not a calibrated validation: camera pitch, bearing and intrinsics were not measured, and shared visual coverage and altitude assumptions remain uncertain. The result does not establish a root cause or real-world accuracy or full-rate performance. A calibrated, synchronized held-out evaluation is still required.
+
 
 ## Required real experiment still pending
 
