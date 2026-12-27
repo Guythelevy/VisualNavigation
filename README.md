@@ -49,3 +49,12 @@ The example window skips takeoff. Choose a valid positive-height interval with c
 4. Pick the largest consensus. Apply M to (0,0) for the aircraft and to (0,h cot θ) for the view centre. Convert both to latitude/longitude. At 45° and 50 m the view centre is 50 m ahead. At 60° and 119 m it is about 68.7 m ahead. A 10° bearing error rotates a 50 m offset by about 8.7 m.
 5. Score the aircraft against withheld GNSS by timestamp. Report coverage alongside conditional errors. For real centre accuracy use surveyed landmarks, a georeferenced orthophoto with manual correspondences, or calibrated pose and a terrain model.
 
+
+
+## Independent real-flight diagnostic
+
+Reference flight 0019 and query flight 0024 produced 0 accepted positions out of 120 sampled query frames (0%). No real-trajectory position error can be calculated from this run. Camera pose and intrinsics were not measured, and GPS proximity does not prove visual overlap. Exploratory SIFT inliers are not a verified match. See EXPERIMENT.md for assumptions and diagnostics.
+
+The [diagnostic plot](trajectory-diagnostic.png) shows query GPS only; no estimated track is available, so it is not a trajectory comparison.
+
+![Query GPS diagnostic; no estimated positions](trajectory-diagnostic.png)

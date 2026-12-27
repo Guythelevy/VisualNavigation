@@ -45,3 +45,14 @@ Use the designated test folder when available. Freeze parameters before scoring.
 2. Run the demo. Show that alt.csv has only two fields and pred.csv has two coordinate pairs.
 3. Open demo.png. The line and dots should coincide. The crosses should lie ahead. Explain how RANSAC discounts inconsistent matches.
 4. State the main limitation: the simulated scene agrees with the plane model. Show why a roof, slope or side-facing camera changes the answer and outline the held-out test.
+
+
+## Additional independent-flight diagnostics (local)
+GPS positions were used only offline for this diagnostic, not for visual inference. At integer seconds in reference 10-109 s and query 10-129 s, the nearest reference aircraft position to each query position was 1.4 / 23.9 / 61.0 / 74.8 m (min / median / p95 / max).
+The map was built using reference GPS. Of 120 query seconds, 18 / 77 / 105 / 120 were within 10 / 25 / 50 / 100 m of a sampled reference aircraft position. Proximity is not proof of image-footprint overlap.
+Relative altitude min / median / max was 49.7 / 49.8 / 49.9 m for reference and 12.8 / 31.3 / 33.3 m for query. These are relative to each flight's takeoff datum, not necessarily height above the same ground plane.
+
+Camera pitch, yaw and intrinsics were not measured in the supplied telemetry. The closest aircraft pair (reference 37 s, query 81 s) appeared to show different views. A 10 s contact-sheet review suggested shared campus features but did not establish calibrated overlap.
+An exploratory SIFT pair at reference 0 s / query 40 s used 960x540 images, 2,500 features, a 0.75 ratio and 3 px RANSAC: 23 tentative matches, 6 inliers. This is not a validated localization.
+A 10-second grid search nominated reference 10 s / query 90 s; a separate BF SIFT check with 2,000 features and the same ratio and threshold yielded 32 tentative matches and 10 RANSAC inliers. Repetitive surfaces and weak support prevent treating this as a confirmed match.
+The [diagnostic plot](trajectory-diagnostic.png) shows query GPS at output timestamps and no estimates. Acceptance: 0/120 (0%); median, p95 and RMSE are undefined, not zero. A comparison requires estimates.
